@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attrition Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0; padding: 0;
+            background: linear-gradient(to right, #e0eafc, #cfdef3);
+        }
+        h2 {
+            text-align: center;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 15px;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 5px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            transition: border 0.3s ease;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            display: block;
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            font-size: 18px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+            transform: translateY(-2px);
+        }
+        #result {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            button { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Employee Attrition Prediction</h2>
+    <div class="container">
+        <!-- Input fields dynamically generated -->
+        <script>
+            const columns = [
+                "Age","BusinessTravel","DailyRate","Department","DistanceFromHome","Education",
+                "EducationField","EnvironmentSatisfaction","Gender","HourlyRate","JobLevel","JobRole",
+                "JobSatisfaction","MaritalStatus","MonthlyIncome","MonthlyRate","NumCompaniesWorked",
+                "OverTime","PercentSalaryHike","PerformanceRating","RelationshipSatisfaction",
+                "StockOptionLevel","TotalWorkingYears","TrainingTimesLastYear","WorkLifeBalance",
+                "YearsAtCompany","YearsInCurrentRole","YearsSinceLastPromotion","YearsWithCurrManager"
+            ];
+            const container = document.querySelector('.container');
+            columns.forEach(col => {
+                const label = document.createElement('label');
+                label.innerText = col + ':';
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.id = col;
+                container.appendChild(label);
+                container.appendChild(input);
+            });
+        </script>
+
+        <button onclick="predictAttrition()">Predict Attrition</button>
+        <h3 id="result"></h3>
+    </div>
+
+    <script>
+        function predictAttrition() {
+            let data = {};
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                data[input.id] = parseInt(input.value) || 0; // default 0
+            });
+
+            fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.prediction !== undefined) {
+                    document.getElementById("result").innerText = "Predicted Attrition: " + result.prediction;
+                    // Optional: color code
+                    if(result.prediction === 1) {
+                        document.getElementById("result").style.color = "#dc3545"; // red
+                    } else {
+                        document.getElementById("result").style.color = "#28a745"; // green
+                    }
+                } else {
+                    document.getElementById("result").innerText = "Error: " + result.error;
+                    document.getElementById("result").style.color = "#ffc107"; // yellow
+                }
+            })
+            .catch(error => {
+                document.getElementById("result").innerText = "Error: Unable to connect to server.";
+                document.getElementById("result").style.color = "#ffc107"; // yellow
+                console.error("Fetch Error:", error);
+            });
+        }
+    </script>
+
+</body>
+</html>
